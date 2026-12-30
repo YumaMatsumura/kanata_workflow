@@ -21,7 +21,9 @@
 
 ## 入口と参照資料
 
-- 通常の開始ディレクトリは既存のKANATAワークスペース（例: `~/kanata_ws`）。
+- 通常は既存のROS 2ワークスペース（例: `~/kanata/kanata_ws`）から開始する。
+  `kanata_workflow`、`kanata_ws`、`kanata_tasks`が同じ親ディレクトリにある場合も、
+  実際の配置を確認し、ワークスペースと規約の参照先を区別する。
 - ワークスペースを新たにGit管理しない。実装は既存の`src/`配下の独立リポジトリにある。
 - このAGENTS.mdの実体があるディレクトリを`WORKFLOW_ROOT`とする。
   ワークスペースの`AGENTS.md`は通常、実体へのシンボリックリンクである。
@@ -51,6 +53,7 @@
 
 | Skill | 目的 | 変更できる範囲 |
 | --- | --- | --- |
+| `kanata-kickoff` | 開発依頼やGitHub Issueから仕様とテスト計画を整理し、作業種別を判断 | 計画のみなら変更なし。実装依頼なら指定範囲と必要なテスト |
 | `kanata-refactor` | 命名・規約・整形・可読性の整理 | 挙動を変えない指定範囲だけ |
 | `kanata-commit` | 既存差分を意味ごとにコミット | 許可されたGit操作。コード修正は別作業 |
 | `kanata-fix` | 不具合修正 | 一度に一つの原因・Issueと必要なテスト |
@@ -68,6 +71,11 @@
 Skillは`$kanata-refactor`などの名前、またはUIで明示的に選択する。
 選択されたSkillの`WORKFLOW_ROOT/skills/<skill-name>/SKILL.md`を読み、その手順で実行する。
 これらのSkillは`agents/openai.yaml`で`allow_implicit_invocation: false`とし、暗黙の選択を無効にする。
+
+開発を一貫して依頼する場合は、UIで`@KANATA Kickoff`を選択するか、`$kanata-kickoff`を指定する。
+Kickoffは依頼に応じて機能追加・不具合修正・リファクタリングの手順を参照する。
+他のSkillを暗黙に起動せず、ユーザーが個別に選び直す必要もない。
+
 他のAIを使う場合は、規約・手順の読み込ませ方を確認する。Codex用の設定・呼び出しが使えるとは仮定しない。
 
 ## 適用範囲

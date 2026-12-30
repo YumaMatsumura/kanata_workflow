@@ -23,6 +23,7 @@ SKILL_NAMES = (
     "kanata-audit",
     "kanata-review",
     "kanata-error-review",
+    "kanata-kickoff",
 )
 LEGACY_NAMES = ("refactor", "commit", "fix", "feat", "issue", "docs")
 
@@ -167,7 +168,7 @@ def show_repository_status(workspace: Path, repository_paths: list[Path]) -> Non
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--workspace", type=Path, required=True, help="Existing KANATA workspace, e.g. ~/kanata_ws"
+        "--workspace", type=Path, required=True, help="Existing KANATA ROS 2 workspace with src/"
     )
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--apply", action="store_true", help="Create missing entrypoints")

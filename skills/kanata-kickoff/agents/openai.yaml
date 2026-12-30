@@ -1,0 +1,6 @@
+interface:
+  display_name: KANATA Kickoff
+  short_description: 開発依頼やIssueから仕様を整理し、依頼に応じて実装・検証する
+  default_prompt: $kanata-kickoff を使い、受入条件とテスト計画を整理し、実装の依頼なら検証と報告まで進めてください。
+policy:
+  allow_implicit_invocation: false
