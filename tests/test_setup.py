@@ -14,6 +14,15 @@ import unittest
 from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1]
+PRE_KICKOFF_SKILLS = (
+    "kanata-refactor",
+    "kanata-commit",
+    "kanata-fix",
+    "kanata-feat",
+    "kanata-audit",
+    "kanata-review",
+    "kanata-error-review",
+)
 
 
 def snapshot(root: Path) -> dict[str, tuple[str, bytes | str]]:
@@ -178,16 +187,7 @@ class SetupTests(unittest.TestCase):
         links = [self.ws / "AGENTS.md", *sorted((self.ws / ".agents" / "skills").iterdir())]
         self.assertEqual(
             {link.name for link in links},
-            {
-                "AGENTS.md",
-                "kanata-refactor",
-                "kanata-commit",
-                "kanata-fix",
-                "kanata-feat",
-                "kanata-audit",
-                "kanata-review",
-                "kanata-error-review",
-            },
+            {"AGENTS.md", *PRE_KICKOFF_SKILLS, "kanata-kickoff"},
         )
         self.assertEqual(
             (self.ws / ".agents" / "skills" / "kanata-review").resolve(),
@@ -223,6 +223,32 @@ class SetupTests(unittest.TestCase):
                 for key, value in before.items():
                     self.assertEqual(after.get(key), value, key)
                 self.assertEqual(review.resolve(), self.workflow / "skills" / name)
+
+    def test_apply_adds_only_kickoff_to_seven_installed_skills(self) -> None:
+        self.workflow = self.workflow.rename(self.base / "kanata_workflow")
+        skills = self.ws / ".agents" / "skills"
+        skills.mkdir(parents=True)
+        (self.ws / "AGENTS.md").symlink_to(os.path.relpath(self.workflow / "AGENTS.md", self.ws))
+        for name in PRE_KICKOFF_SKILLS:
+            (skills / name).symlink_to(os.path.relpath(self.workflow / "skills" / name, skills))
+
+        kickoff = skills / "kanata-kickoff"
+        before = snapshot(self.base)
+        check = self.run_setup("--check")
+        self.assertEqual(check.returncode, 1, check.stderr)
+        self.assertIn(f"[MISSING] {kickoff} ->", check.stdout)
+        self.assertEqual(before, snapshot(self.base))
+
+        result = self.run_setup("--apply")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        target = self.workflow / "skills" / "kanata-kickoff"
+        expected = before.copy()
+        expected[str(kickoff.relative_to(self.base))] = ("link", os.path.relpath(target, skills))
+        self.assertEqual(expected, snapshot(self.base))
+        self.assertTrue((kickoff / "SKILL.md").is_file())
+        self.assertTrue((kickoff / "agents" / "openai.yaml").is_file())
+        check = self.run_setup("--check")
+        self.assertEqual(check.returncode, 0, check.stderr)
 
     def test_check_passes_after_install_without_writes(self) -> None:
         self.assertEqual(self.run_setup("--apply").returncode, 0)
